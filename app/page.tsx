@@ -1,407 +1,444 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+import ProjectShowcase from "./components/ProjectShowcase";
+import {
+  ArrowRightIcon,
+  CalendarIcon,
+  CheckIcon,
+  CodeIcon,
+  DatabaseIcon,
+  LayersIcon,
+  ServerIcon,
+  TerminalIcon,
+  UsersIcon,
+  ZapIcon,
+} from "./components/Icons";
 
-export default function Portfolio() {
+const techBadges = [
+  "Next.js",
+  "React",
+  "TypeScript",
+  "Python & Django",
+  "Node.js",
+  "PostgreSQL",
+  "MongoDB",
+];
+
+const stats = [
+  { number: "2+", label: "Years Experience", icon: <CalendarIcon className="w-6 h-6" /> },
+  { number: "10K+", label: "Users Impacted", icon: <UsersIcon className="w-6 h-6" /> },
+  { number: "3", label: "Live Products", icon: <LayersIcon className="w-6 h-6" /> },
+  { number: "40%", label: "Query Speedup", icon: <ZapIcon className="w-6 h-6" /> },
+];
+
+const services = [
+  {
+    icon: <CodeIcon className="w-6 h-6 text-pink-400" />,
+    title: "Frontend Engineering",
+    description:
+      "Building responsive, high-performance interfaces with Next.js, React, and TypeScript tailored for conversion and speed.",
+    features: [
+      "Next.js App Router & SSR",
+      "Responsive & Accessible UI",
+      "Core Web Vitals Optimization",
+      "Framer Motion & Three.js",
+    ],
+  },
+  {
+    icon: <ServerIcon className="w-6 h-6 text-pink-400" />,
+    title: "Backend Architecture",
+    description:
+      "Designing reliable APIs and data models with Python, Django, Node.js, PostgreSQL, and Redis for production workloads.",
+    features: [
+      "Django & Node.js REST APIs",
+      "PostgreSQL & MongoDB Schemas",
+      "JWT, OAuth & RBAC Security",
+      "Query Tuning & Caching",
+    ],
+  },
+  {
+    icon: <DatabaseIcon className="w-6 h-6 text-pink-400" />,
+    title: "Full Stack SaaS Delivery",
+    description:
+      "End-to-end execution from system design to cloud deployment, including real-time sockets, payments, and AI workflows.",
+    features: [
+      "Multi-tenant SaaS Platforms",
+      "Real-time Socket.IO & WebSockets",
+      "Razorpay & AI API Integrations",
+      "Docker, CI/CD & AWS",
+    ],
+  },
+];
+
+export default function Home() {
   return (
-    <>
-      <ScrollAnimation />
-      <MainContent />
-    </>
-  );
-}
-
-function ScrollAnimation() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadPercent, setLoadPercent] = useState(0);
-  const imagesRef = useRef<HTMLImageElement[]>([]);
-  const currentFrameRef = useRef(0);
-
-  const frameCount = 240;
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d", { alpha: false });
-    if (!ctx) return;
-
-    // Set canvas size
-    const setCanvasSize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-
-    setCanvasSize();
-
-    // Preload images
-    const images: HTMLImageElement[] = [];
-    let imagesLoaded = 0;
-
-    for (let i = 1; i <= frameCount; i++) {
-      const img = new Image();
-      const frameNumber = i.toString().padStart(3, "0");
-      img.src = `/frames/ezgif-frame-${frameNumber}.jpg`;
-
-      img.onload = () => {
-        imagesLoaded++;
-        const percent = Math.round((imagesLoaded / frameCount) * 100);
-        setLoadPercent(percent);
-
-        if (imagesLoaded === frameCount) {
-          setLoading(false);
-          renderFrame(0);
-        }
-      };
-
-      img.onerror = () => {
-        imagesLoaded++;
-      };
-
-      images.push(img);
-    }
-
-    imagesRef.current = images;
-
-    // Render frame function
-    const renderFrame = (index: number) => {
-      const img = images[index];
-      if (img && img.complete) {
-        const imgAspect = img.width / img.height;
-        const canvasAspect = canvas.width / canvas.height;
-
-        let drawWidth, drawHeight, offsetX, offsetY;
-
-        // Cover mode - fill entire screen
-        if (canvasAspect > imgAspect) {
-          drawWidth = canvas.width;
-          drawHeight = canvas.width / imgAspect;
-          offsetX = 0;
-          offsetY = (canvas.height - drawHeight) / 2;
-        } else {
-          drawHeight = canvas.height;
-          drawWidth = canvas.height * imgAspect;
-          offsetX = (canvas.width - drawWidth) / 2;
-          offsetY = 0;
-        }
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
-      }
-    };
-
-    // Handle scroll
-    let ticking = false;
-    const handleScroll = () => {
-      const scrollTop = window.pageYOffset;
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const scrollFraction = Math.max(0, Math.min(1, scrollTop / maxScroll));
-
-      const frameIndex = Math.min(
-        frameCount - 1,
-        Math.floor(scrollFraction * frameCount)
-      );
-
-      if (frameIndex !== currentFrameRef.current && images[frameIndex]) {
-        currentFrameRef.current = frameIndex;
-        renderFrame(frameIndex);
-      }
-    };
-
-    const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          handleScroll();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    // Handle resize
-    let resizeTimeout: NodeJS.Timeout;
-    const onResize = () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(() => {
-        setCanvasSize();
-        renderFrame(currentFrameRef.current);
-      }, 100);
-    };
-
-    window.addEventListener("resize", onResize);
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-    };
-  }, []);
-
-  return (
-    <>
-      <div className="fixed top-0 left-0 w-screen h-screen overflow-hidden bg-black z-0">
-        <canvas ref={canvasRef} className="block w-full h-full" />
-      </div>
-
-      {loading && (
-        <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white text-center z-50">
-          <div className="text-lg mb-2">Loading frames...</div>
-          <div className="text-3xl font-bold">{loadPercent}%</div>
-        </div>
-      )}
-    </>
-  );
-}
-
-function MainContent() {
-  return (
-    <div className="relative z-10">
+    <main className="relative z-10">
       {/* Hero Section */}
-      <section className="min-h-screen flex items-center justify-center px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 drop-shadow-2xl">
-            Full Stack Developer
-          </h1>
-          <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow-lg">
-            Specializing in MERN Stack | 2 Years Experience
-          </p>
-          <div className="flex gap-4 justify-center">
-            <a
-              href="#contact"
-              className="px-8 py-3 bg-white text-black font-semibold rounded-full hover:bg-white/90 transition-all shadow-lg"
+      <section className="min-h-screen flex items-center pt-28 pb-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto w-full">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Side - Editorial Hero Content */}
+            <motion.div
+              initial={{ opacity: 0, x: -28 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-7 bg-black/50 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-10 shadow-[0_24px_80px_rgba(0,0,0,0.6)]"
             >
-              Get In Touch
-            </a>
-            <a
-              href="#projects"
-              className="px-8 py-3 border-2 border-white text-white font-semibold rounded-full hover:bg-white hover:text-black transition-all"
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="inline-flex items-center gap-2.5 px-4 py-2 bg-gradient-to-r from-pink-500/20 to-red-500/20 border border-pink-500/35 rounded-full mb-6"
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-pink-300 font-semibold text-xs sm:text-sm tracking-wide">
+                  Available for Full Stack Developer Roles
+                </span>
+              </motion.div>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="text-4xl sm:text-6xl xl:text-7xl font-black text-white mb-6 leading-[1.05] tracking-tight"
+              >
+                I’m a{" "}
+                <span className="bg-gradient-to-r from-pink-400 via-red-400 to-orange-400 bg-clip-text text-transparent">
+                  Full Stack
+                </span>{" "}
+                Developer
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="text-base sm:text-lg md:text-xl text-white/80 mb-8 leading-relaxed max-w-2xl"
+              >
+                Building scalable web platforms that pair crisp UI engineering
+                with resilient backends. Experienced with Next.js, React, Python
+                Django, PostgreSQL, and Node.js.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.38 }}
+                className="flex flex-wrap gap-2 mb-8"
+              >
+                {techBadges.map((name) => (
+                  <span
+                    key={name}
+                    className="px-3.5 py-1.5 bg-white/8 border border-white/15 rounded-xl text-white/90 font-medium text-xs sm:text-sm hover:border-pink-500/40 transition-colors"
+                  >
+                    {name}
+                  </span>
+                ))}
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.46 }}
+                className="flex flex-wrap gap-4"
+              >
+                <Link
+                  href="/projects"
+                  className="inline-flex items-center justify-center gap-2 px-7 sm:px-8 py-4 bg-gradient-to-r from-pink-500 via-red-500 to-orange-500 text-white font-bold rounded-2xl shadow-xl shadow-pink-500/25 hover:shadow-pink-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all text-base sm:text-lg"
+                >
+                  <span>View My Work</span>
+                  <ArrowRightIcon className="w-5 h-5" />
+                </Link>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center px-7 sm:px-8 py-4 bg-white/10 backdrop-blur-md border border-white/25 text-white font-bold rounded-2xl hover:bg-white/15 hover:border-white/40 hover:scale-[1.02] active:scale-[0.98] transition-all text-base sm:text-lg"
+                >
+                  Contact Me
+                </Link>
+              </motion.div>
+
+              {/* Scroll Indicator */}
+              <motion.a
+                href="#stats"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className="mt-8 inline-flex items-center gap-3 text-white/60 hover:text-pink-300 transition-colors group"
+              >
+                <span className="w-5 h-8 rounded-full border border-white/35 group-hover:border-pink-400 flex items-start justify-center p-1">
+                  <motion.span
+                    animate={{ y: [0, 10, 0] }}
+                    transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                    className="w-1 h-2 rounded-full bg-pink-400"
+                  />
+                </span>
+                <span className="text-xs sm:text-sm font-medium tracking-wide">
+                  Scroll to animate background &amp; explore
+                </span>
+              </motion.a>
+            </motion.div>
+
+            {/* Right Side - MD.png Studio Portrait Card + Key Metrics */}
+            <motion.div
+              initial={{ opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.75, delay: 0.2 }}
+              className="lg:col-span-5 flex flex-col gap-4"
             >
-              View Work
-            </a>
+              <div className="relative bg-black/50 backdrop-blur-xl border border-white/15 rounded-3xl p-4 sm:p-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)]">
+                {/* Ambient crimson/pink studio rim glow behind portrait */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-1 rounded-3xl bg-gradient-to-tr from-pink-500/20 via-transparent to-red-500/20 blur-xl opacity-70 pointer-events-none"
+                />
+
+                <div className="relative aspect-[4/4.2] w-full rounded-2xl overflow-hidden border border-white/15 bg-[#08080c]">
+                  <Image
+                    src="/MD.png"
+                    alt="MD Raja Ansari"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 440px"
+                    className="object-cover object-top"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+                    <div>
+                      <p className="text-lg font-black text-white tracking-tight">
+                        MD Raja Ansari
+                      </p>
+                      <p className="text-xs text-pink-300 font-semibold uppercase tracking-wider">
+                        Full Stack Engineer
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-xs font-medium text-white/90">
+                      <TerminalIcon className="w-3.5 h-3.5 text-pink-400" />
+                      <span>MERN &amp; Django</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-black/55 backdrop-blur-xl border border-white/15 rounded-2xl p-4 sm:p-5 shadow-xl">
+                  <div className="text-[11px] uppercase tracking-wider text-pink-400 font-semibold mb-1">
+                    Experience
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-white">
+                    2+ Years
+                  </div>
+                  <div className="text-xs text-white/60 mt-1">
+                    SaaS &amp; Enterprise
+                  </div>
+                </div>
+
+                <div className="bg-black/55 backdrop-blur-xl border border-white/15 rounded-2xl p-4 sm:p-5 shadow-xl">
+                  <div className="text-[11px] uppercase tracking-wider text-pink-400 font-semibold mb-1">
+                    Location
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-white">
+                    Bengaluru
+                  </div>
+                  <div className="text-xs text-white/60 mt-1">
+                    Karnataka, India
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* About Section */}
-      <section id="about" className="min-h-screen bg-white py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">
-            About Me
-          </h2>
-          <div className="grid md:grid-cols-2 gap-12">
-            <div>
-              <h3 className="text-2xl font-semibold mb-4">Background</h3>
-              <p className="text-lg text-gray-700 leading-relaxed mb-4">
-                Full Stack Developer with ~2 years of professional experience,
-                based in Bengaluru, India. Previously worked at Omnexia
-                Technology and contributed to DigiGo Care/Plus projects.
-              </p>
-              <p className="text-lg text-gray-700 leading-relaxed">
-                Passionate about building scalable, production-grade
-                applications and continuously improving my technical skills.
-              </p>
+      {/* Stats Section */}
+      <section id="stats" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {stats.map((stat, idx) => (
+              <StatCard
+                key={stat.label}
+                number={stat.number}
+                label={stat.label}
+                icon={stat.icon}
+                delay={idx * 0.08}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* What I Do Section */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55 }}
+            className="text-center mb-14 sm:mb-16"
+          >
+            <h2 className="section-heading">What I Do</h2>
+            <p className="section-subheading">
+              End-to-end engineering across modern frontends, scalable APIs, and
+              production cloud deployments
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-6 sm:gap-8">
+            {services.map((service, idx) => (
+              <ServiceCard
+                key={service.title}
+                icon={service.icon}
+                title={service.title}
+                description={service.description}
+                features={service.features}
+                delay={idx * 0.1}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Work Preview */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto w-full">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55 }}
+            className="text-center mb-12 sm:mb-14"
+          >
+            <h2 className="section-heading">Featured Projects</h2>
+            <p className="section-subheading">
+              Click any project to expand its full architecture breakdown inline
+              or open the live deployment
+            </p>
+          </motion.div>
+
+          <ProjectShowcase />
+
+          <div className="text-center mt-12">
+            <Link
+              href="/projects"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-md border border-white/25 text-white font-bold rounded-2xl hover:bg-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all text-base sm:text-lg"
+            >
+              <span>Explore Full Project Breakdown</span>
+              <ArrowRightIcon className="w-5 h-5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.55 }}
+            className="section-gradient p-8 sm:p-14 text-center"
+          >
+            <div className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-pink-500/25 to-red-500/25 border border-pink-400/35 flex items-center justify-center text-pink-300">
+              <TerminalIcon className="w-7 h-7" />
             </div>
-            <div>
-              <h3 className="text-2xl font-semibold mb-4">Career Goals</h3>
-              <ul className="space-y-3 text-gray-700">
-                <li className="flex items-start">
-                  <span className="text-blue-500 mr-2">▹</span>
-                  Master advanced JavaScript, TypeScript, React.js & Next.js
-                </li>
-                <li className="flex items-start">
-                  <span className="text-blue-500 mr-2">▹</span>
-                  Deepen expertise in backend, databases & system design
-                </li>
-                <li className="flex items-start">
-                  <span className="text-blue-500 mr-2">▹</span>
-                  Improve DSA and problem-solving skills
-                </li>
-                <li className="flex items-start">
-                  <span className="text-blue-500 mr-2">▹</span>
-                  Secure a Full Stack role in product-based company/MNC
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Skills Section */}
-      <section id="skills" className="min-h-screen bg-gray-50 py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">
-            Technical Skills
-          </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <SkillCard
-              title="Frontend"
-              skills={[
-                "React.js",
-                "Next.js",
-                "JavaScript",
-                "TypeScript",
-                "Tailwind CSS",
-              ]}
-            />
-            <SkillCard
-              title="Backend"
-              skills={[
-                "Node.js",
-                "Express.js",
-                "Python",
-                "Django",
-                "REST API",
-              ]}
-            />
-            <SkillCard
-              title="Database & Tools"
-              skills={["MongoDB", "PostgreSQL", "Git", "Docker", "AWS"]}
-            />
-            <SkillCard
-              title="Authentication"
-              skills={["JWT", "Role-Based Access Control", "OAuth"]}
-            />
-            <SkillCard
-              title="Real-time & Integration"
-              skills={["Socket.IO", "AI API Integrations", "Webhooks"]}
-            />
-            <SkillCard
-              title="DevOps"
-              skills={["CI/CD", "GitHub Actions", "AWS Deployment"]}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Section */}
-      <section id="projects" className="min-h-screen bg-white py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">
-            Featured Projects
-          </h2>
-          <div className="space-y-12">
-            <ProjectCard
-              title="DigiGo Care"
-              description="Healthcare SaaS platform with clinic management, appointments, inventory tracking, authentication, dashboards, website builder, notifications, and AI-powered features. Handled production debugging and optimization."
-              tech={[
-                "React.js",
-                "Node.js",
-                "MongoDB",
-                "Socket.IO",
-                "AI APIs",
-              ]}
-            />
-            <ProjectCard
-              title="SkillUp"
-              description="EdTech platform featuring course management system, Razorpay payment integration, AI-powered course discovery, and interactive question practice modules."
-              tech={["Next.js", "PostgreSQL", "Razorpay", "AI Integration"]}
-            />
-            <ProjectCard
-              title="CRM & Real-Time Chat"
-              description="Sales management workflows with REST API integrations, real-time chat using Socket.IO, and comprehensive user management system."
-              tech={["React.js", "Node.js", "Socket.IO", "MongoDB"]}
-            />
-            <ProjectCard
-              title="Sellbird"
-              description="Sales automation and lead-generation platform with email automation, intelligent lead discovery, and CRM workflow management."
-              tech={["React.js", "Express.js", "Email APIs", "PostgreSQL"]}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section
-        id="contact"
-        className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-20 px-6"
-      >
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-4xl md:text-5xl font-bold mb-8">
-            Let&apos;s Connect
-          </h2>
-          <p className="text-xl text-gray-700 mb-12">
-            Currently seeking Full Stack Developer opportunities in product-based
-            companies and MNCs.
-          </p>
-          <div className="flex gap-6 justify-center flex-wrap">
-            <a
-              href="mailto:your.email@example.com"
-              className="flex items-center gap-2 px-6 py-3 bg-black text-white rounded-full hover:bg-gray-800 transition-all"
+            <h2 className="text-3xl sm:text-5xl font-black text-white mb-5">
+              Let’s Work Together
+            </h2>
+            <p className="text-base sm:text-xl text-white/80 mb-8 max-w-2xl mx-auto leading-relaxed">
+              I’m currently open to Full Stack Developer opportunities and
+              impactful engineering teams. Let’s build something reliable.
+            </p>
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center gap-2 px-10 py-4 sm:py-5 bg-gradient-to-r from-pink-500 via-red-500 to-orange-500 text-white font-bold rounded-2xl shadow-2xl shadow-pink-500/30 hover:shadow-pink-500/55 hover:scale-[1.03] active:scale-[0.98] transition-all text-lg"
             >
-              📧 Email Me
-            </a>
-            <a
-              href="https://linkedin.com/in/yourprofile"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-all"
-            >
-              💼 LinkedIn
-            </a>
-            <a
-              href="https://github.com/yourusername"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-6 py-3 bg-gray-800 text-white rounded-full hover:bg-gray-900 transition-all"
-            >
-              💻 GitHub
-            </a>
-          </div>
+              <span>Get In Touch</span>
+              <ArrowRightIcon className="w-5 h-5" />
+            </Link>
+          </motion.div>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className="bg-black text-white py-8 px-6 text-center">
-        <p className="text-gray-400">
-          © 2024 Full Stack Developer Portfolio. Built with Next.js & Tailwind
-          CSS.
-        </p>
-      </footer>
-    </div>
+    </main>
   );
 }
 
-function SkillCard({ title, skills }: { title: string; skills: string[] }) {
+function StatCard({
+  number,
+  label,
+  icon,
+  delay,
+}: {
+  number: string;
+  label: string;
+  icon: React.ReactNode;
+  delay: number;
+}) {
   return (
-    <div className="bg-white p-6 rounded-lg shadow-lg border border-gray-200 hover:shadow-xl transition-shadow">
-      <h3 className="text-xl font-semibold mb-4 text-blue-600">{title}</h3>
-      <ul className="space-y-2">
-        {skills.map((skill) => (
-          <li key={skill} className="text-gray-700">
-            • {skill}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.45, delay }}
+      whileHover={{ y: -4 }}
+      className="glass-card text-center h-full flex flex-col items-center justify-center hover:border-pink-500/35"
+    >
+      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500/20 to-red-500/20 border border-pink-500/30 flex items-center justify-center text-pink-400 mb-3">
+        {icon}
+      </div>
+      <div className="text-3xl sm:text-4xl font-black bg-gradient-to-r from-pink-400 to-red-400 bg-clip-text text-transparent mb-1">
+        {number}
+      </div>
+      <div className="text-xs sm:text-sm text-white/70 font-medium">
+        {label}
+      </div>
+    </motion.div>
+  );
+}
+
+function ServiceCard({
+  icon,
+  title,
+  description,
+  features,
+  delay,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  features: string[];
+  delay: number;
+}) {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.5, delay }}
+      whileHover={{ y: -6 }}
+      className="glass-card h-full flex flex-col hover:bg-black/55 hover:border-pink-500/35"
+    >
+      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500/20 to-red-500/20 border border-pink-500/30 flex items-center justify-center mb-5">
+        {icon}
+      </div>
+      <h3 className="text-2xl font-bold text-white mb-3">{title}</h3>
+      <p className="text-white/75 leading-relaxed text-sm sm:text-base mb-6">
+        {description}
+      </p>
+      <ul className="space-y-2.5 mt-auto pt-4 border-t border-white/10">
+        {features.map((feature) => (
+          <li
+            key={feature}
+            className="flex items-start gap-2.5 text-sm text-white/80"
+          >
+            <CheckIcon className="w-4 h-4 text-pink-500 mt-0.5 shrink-0" />
+            <span>{feature}</span>
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function ProjectCard({
-  title,
-  description,
-  tech,
-}: {
-  title: string;
-  description: string;
-  tech: string[];
-}) {
-  return (
-    <div className="bg-gray-50 p-8 rounded-lg shadow-lg hover:shadow-xl transition-shadow border border-gray-200">
-      <h3 className="text-2xl font-semibold mb-4">{title}</h3>
-      <p className="text-gray-700 mb-4 leading-relaxed">{description}</p>
-      <div className="flex flex-wrap gap-2">
-        {tech.map((t) => (
-          <span
-            key={t}
-            className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium"
-          >
-            {t}
-          </span>
-        ))}
-      </div>
-    </div>
+    </motion.article>
   );
 }
